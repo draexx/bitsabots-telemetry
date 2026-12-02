@@ -45,14 +45,20 @@ Si Corepack ya activó pnpm en el equipo, los comandos equivalentes son
 5. En **Workers & Pages → Storage & Databases → KV**, crea un namespace.
 6. En **Settings → Bindings**, vincula el namespace con el nombre `STATUS_KV`.
 7. En **Settings → Variables and Secrets**, añade:
-   - `TELEGRAM_BOT_TOKEN`
-   - `TELEGRAM_CHAT_ID`
-   - `TELEGRAM_WEBHOOK_SECRET`
+   - `TELEGRAM_BOT_TOKEN` como **Secret**
+   - `TELEGRAM_CHAT_ID` como **Secret**
+   - `TELEGRAM_WEBHOOK_SECRET` como **Secret**
 8. En **Settings → Triggers**, confirma el cron `*/5 * * * *`.
 9. Publica el Worker desde el dashboard.
 
 Los secretos deben configurarse como valores cifrados en Cloudflare. No los
 agregues al repositorio ni a `.env` locales.
+
+Si Cloudflare ofrece sincronizar las variables agregándolas a `vars` en
+`wrangler.jsonc` o `wrangler.toml`, rechaza la sincronización. El objeto `vars`
+guarda los valores como texto legible y los publicaría al sincronizar Git. Los
+bindings del Worker ya reciben los secretos por nombre sin declararlos en el
+archivo de configuración.
 
 ### Registrar el webhook de Telegram
 
