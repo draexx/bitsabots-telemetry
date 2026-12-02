@@ -1,0 +1,22 @@
+{
+  "name": "bitsabots-telemetry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Edge uptime monitor, latency collector, and Telegram alerting bot for Cloudflare Workers.",
+  "type": "module",
+  "packageManager": "pnpm@10.20.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "pnpm run typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
