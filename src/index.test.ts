@@ -77,13 +77,21 @@ describe("telemetry Worker", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const response = await invoke(
-      new Request("https://monitor.example/"),
+      new Request("https://monitor.example/", {
+        headers: { Origin: "https://pedrocarranza.com" },
+      }),
       createEnv(kv),
     );
     const body = (await response.json()) as Record<string, unknown>;
 
     expect(response.status).toBe(200);
-    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe(
+      "https://pedrocarranza.com",
+    );
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=60, s-maxage=60",
+    );
+    expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(body).toEqual({
       updatedAt: stored.updatedAt,
       nodes: stored.nodes,
@@ -113,13 +121,44 @@ describe("telemetry Worker", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("runs fresh checks and replies to an authorized /status command", async () => {
+  it("does not run target checks when telemetry has not been initialized", async () => {
+    const fetchMock = mockSuccessfulTargets();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await invoke(
+      new Request("https://monitor.example/"),
+      createEnv(),
+    );
+
+    expect(response.status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("replies to /status using the latest cron data", async () => {
+    const kv = new MemoryKV();
+    const stored: StoredTelemetry = {
+      updatedAt: "2026-12-01T00:00:00.000Z",
+      nodes: [
+        {
+          id: "WEB-CORE",
+          name: "Portal Principal (Astro)",
+          url: "https://pedrocarranza.com",
+          status: "OPERATIONAL",
+          httpCode: 200,
+          latencyMs: 42,
+          checkedAt: "2026-12-01T00:00:00.000Z",
+        },
+      ],
+      logs: [],
+      lastAlertStates: { "WEB-CORE": "OPERATIONAL" },
+    };
+    await kv.put(TELEMETRY_KEY, JSON.stringify(stored));
     const fetchMock = vi.fn(
       async (input: RequestInfo | URL, _init?: RequestInit) => {
-      if (String(input).startsWith("https://api.telegram.org/")) {
-        return new Response(JSON.stringify({ ok: true }), { status: 200 });
-      }
-      return new Response(null, { status: 200 });
+        if (String(input).startsWith("https://api.telegram.org/")) {
+          return new Response(JSON.stringify({ ok: true }), { status: 200 });
+        }
+        return new Response(null, { status: 200 });
       },
     );
     vi.stubGlobal("fetch", fetchMock);
@@ -136,17 +175,13 @@ describe("telemetry Worker", () => {
           message: { chat: { id: 123456 }, text: "/status" },
         }),
       }),
-      createEnv(),
+      createEnv(kv),
     );
 
     expect(response.status).toBe(200);
     expect(
       fetchMock.mock.calls.map(([input]) => String(input)),
     ).toEqual([
-      "https://pedrocarranza.com",
-      "https://qr.pedrocarranza.com",
-      "https://dsb.pedrocarranza.com",
-      "https://dgs.pedrocarranza.com",
       "https://api.telegram.org/bottest-token/sendMessage",
     ]);
     const telegramCall = fetchMock.mock.calls.find(([input]) =>

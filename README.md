@@ -10,7 +10,7 @@ alertas/comandos mediante Telegram.
 - Clasifica cada nodo como `OPERATIONAL`, `DEGRADED` o `DOWN`.
 - Conserva los últimos 20 eventos en KV.
 - Envía alertas solo cuando cambia el estado de un nodo.
-- Expone `GET /` con CORS para el frontend Astro.
+- Expone `GET /` con CORS restringido al dominio principal y caché edge de 60 segundos.
 - Acepta `/status` desde Telegram en `POST /webhook`.
 - Excluye los datos internos de alertas de la respuesta pública.
 
@@ -84,7 +84,12 @@ antes de registrar el webhook.
 
 ## Contrato de API
 
-`GET /` devuelve:
+`GET /` sirve únicamente la última muestra guardada por el cron. No ejecuta
+health checks por petición, evitando que visitas públicas amplifiquen tráfico
+hacia los sitios monitorizados. La primera petición antes de que se ejecute el
+cron devuelve `503`.
+
+La respuesta se almacena en caché edge durante 60 segundos y devuelve:
 
 ```json
 {
@@ -105,6 +110,20 @@ antes de registrar el webhook.
 ```
 
 Configura la URL del Worker como origen de telemetría en la página Astro.
+
+## Protección adicional en Cloudflare
+
+- El Worker limita CORS a `pedrocarranza.com`, `www.pedrocarranza.com` y los
+  orígenes locales de Astro.
+- `GET /` usa caché edge de 60 segundos y nunca inicia health checks.
+- `POST /webhook` requiere obligatoriamente
+  `X-Telegram-Bot-Api-Secret-Token`.
+
+Para limitar abusos antes de llegar al Worker, configura opcionalmente una regla
+en **Cloudflare → Security → WAF → Rate limiting rules** para el hostname
+`telemetry.pedrocarranza.com`, por ejemplo 30 peticiones cada 10 segundos por
+IP. La disponibilidad de esta regla depende del plan; verifica las cuotas antes
+de activarla.
 
 ## Nodos monitorizados
 
