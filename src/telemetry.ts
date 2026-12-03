@@ -57,8 +57,24 @@ export async function readStoredTelemetry(
   return isStoredTelemetry(parsed) ? parsed : null;
 }
 
-export function toPublicTelemetry(data: StoredTelemetry): PublicTelemetry {
+export function toPublicTelemetry(
+  data: StoredTelemetry,
+  env: Env,
+  endpoint: string,
+): PublicTelemetry {
   return {
+    service: {
+      name: "BitsaBots Live Telemetry",
+      brand: "Pedro Carranza · Software Strategist",
+      ecosystem: "pedrocarranza.com",
+      console: "https://pedrocarranza.com/bitsabots/monitor/",
+      endpoint,
+      version:
+        env.CF_VERSION_METADATA?.tag ||
+        env.CF_VERSION_METADATA?.id ||
+        "development",
+      deployedAt: env.CF_VERSION_METADATA?.timestamp || null,
+    },
     updatedAt: data.updatedAt,
     nodes: data.nodes,
     logs: data.logs,

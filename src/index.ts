@@ -169,7 +169,7 @@ const worker: ExportedHandler<Env> = {
       }
 
       const response = jsonResponse(
-        toPublicTelemetry(stored),
+        toPublicTelemetry(stored, env, `${url.origin}/`),
         {
           headers: {
             "Cache-Control": "public, max-age=60, s-maxage=60",

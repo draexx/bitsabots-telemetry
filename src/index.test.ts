@@ -93,6 +93,15 @@ describe("telemetry Worker", () => {
     );
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(body).toEqual({
+      service: {
+        name: "BitsaBots Live Telemetry",
+        brand: "Pedro Carranza · Software Strategist",
+        ecosystem: "pedrocarranza.com",
+        console: "https://pedrocarranza.com/bitsabots/monitor/",
+        endpoint: "https://monitor.example/",
+        version: "development",
+        deployedAt: null,
+      },
       updatedAt: stored.updatedAt,
       nodes: stored.nodes,
       logs: stored.logs,

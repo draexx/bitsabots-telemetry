@@ -93,6 +93,15 @@ La respuesta se almacena en caché edge durante 60 segundos y devuelve:
 
 ```json
 {
+  "service": {
+    "name": "BitsaBots Live Telemetry",
+    "brand": "Pedro Carranza · Software Strategist",
+    "ecosystem": "pedrocarranza.com",
+    "console": "https://pedrocarranza.com/bitsabots/monitor/",
+    "endpoint": "https://telemetry.pedrocarranza.com/",
+    "version": "<versión o ID del despliegue Cloudflare>",
+    "deployedAt": "2026-12-01T00:00:00.000Z"
+  },
   "updatedAt": "2026-12-01T00:00:00.000Z",
   "nodes": [
     {
@@ -110,6 +119,13 @@ La respuesta se almacena en caché edge durante 60 segundos y devuelve:
 ```
 
 Configura la URL del Worker como origen de telemetría en la página Astro.
+`name`, `brand` y `ecosystem` identifican el servicio, mientras que `endpoint`,
+`version` y `deployedAt` se obtienen del despliegue activo. Esto permite que el
+frontend muestre siempre la URL y versión realmente publicadas.
+
+`keep_vars` evita que futuros despliegues Git eliminen secretos existentes que
+no estén declarados en el archivo. Restaurar o rotar un secreto eliminado sigue
+requiriendo agregarlo manualmente en **Settings → Variables and Secrets**.
 
 ## Protección adicional en Cloudflare
 

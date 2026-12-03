@@ -2,6 +2,11 @@ export type NodeStatus = "OPERATIONAL" | "DEGRADED" | "DOWN";
 
 export interface Env {
   STATUS_KV: KVNamespace;
+  CF_VERSION_METADATA?: {
+    id: string;
+    tag: string;
+    timestamp: string;
+  };
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
   TELEGRAM_WEBHOOK_SECRET?: string;
@@ -31,6 +36,15 @@ export interface StoredTelemetry {
 }
 
 export interface PublicTelemetry {
+  service: {
+    name: string;
+    brand: string;
+    ecosystem: string;
+    console: string;
+    endpoint: string;
+    version: string;
+    deployedAt: string | null;
+  };
   updatedAt: string;
   nodes: NodeMetric[];
   logs: string[];
